@@ -21,7 +21,13 @@ from coola.registry import (
     TypeNotRegisteredError,
     TypeRegistry,
 )
+from coola.registry.type import _decode_type, _encode_type, _NamedType
+from coola.testing.marks import jax_available
+from coola.utils.imports import is_jax_available
 from tests.helpers import pickle_round_trip
+
+if is_jax_available():
+    import jax
 
 if TYPE_CHECKING:
     import threading
@@ -1704,6 +1710,42 @@ def test_type_registry_pickle_source_keeps_its_cache() -> None:
 def test_type_registry_pickle_keeps_the_types_without_an_importable_name(dtype: type) -> None:
     registry = TypeRegistry[str]({dtype: "handler"})
     assert pickle_round_trip(registry)[dtype] == "handler"
+
+
+@jax_available
+def test_type_registry_pickle_keeps_the_jax_array_type() -> None:
+    registry = TypeRegistry[str]({jax.Array: "handler"})
+    assert pickle_round_trip(registry)[jax.Array] == "handler"
+
+
+def test_encode_type_regular_type() -> None:
+    assert _encode_type(int) is int
+
+
+def test_encode_type_without_an_importable_name() -> None:
+    assert _encode_type(MappingProxyType) == _NamedType("mappingproxy")
+
+
+@jax_available
+def test_encode_type_jax_array() -> None:
+    assert _encode_type(jax.Array) == _NamedType("jax:Array")
+
+
+def test_encode_type_library_not_imported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("coola.registry.type._MISNAMED_TYPES", (("coola_missing", "Array"),))
+    assert _encode_type(int) is int
+
+
+def test_decode_type_regular_type() -> None:
+    assert _decode_type(int) is int
+
+
+def test_decode_type_without_an_importable_name() -> None:
+    assert _decode_type(_NamedType("mappingproxy")) is MappingProxyType
+
+
+def test_decode_type_imported_name() -> None:
+    assert _decode_type(_NamedType("decimal:Decimal")) is Decimal
 
 
 def test_type_registry_pickle_keeps_the_order_of_the_entries() -> None:
