@@ -11,8 +11,13 @@ from coola.hashing import StrHasher, get_default_registry as get_hasher_registry
 from coola.iterator import get_default_registry as get_iterator_registry
 from coola.random import get_default_registry as get_random_registry
 from coola.recursive import get_default_registry as get_transformer_registry
-from coola.registry import Registry
+from coola.registry import Registry, TypeRegistry
 from coola.summary import get_default_registry as get_summarizer_registry
+from coola.testing.marks import jax_available
+from coola.utils.imports import is_jax_available
+
+if is_jax_available():
+    import jax
 
 TYPE_REGISTRIES = [
     pytest.param(get_equality_registry, id="equality"),
@@ -68,6 +73,15 @@ def test_registry_is_sent_to_a_spawned_worker() -> None:
     registry = Registry[str, int]({"a": 1, "b": 2})
     with multiprocessing.get_context("spawn").Pool(1) as pool:
         assert pool.apply(count_entries, (registry,)) == 2
+
+
+@jax_available
+def test_registry_with_jax_array_is_sent_to_a_spawned_worker() -> None:
+    """Test that a registry with ``jax.Array`` as a key survives the
+    pickling of a ``spawn`` worker."""
+    registry = TypeRegistry[str]({jax.Array: "handler"})
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        assert pool.apply(count_entries, (registry,)) == 1
 
 
 def test_default_hasher_registry_is_sent_to_a_spawned_worker() -> None:
