@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = ["TypeRegistry"]
 
 import pkgutil
+import sys
 from collections import Counter
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -53,8 +54,7 @@ class _LazyGroup(Generic[T]):
 
 @dataclass(frozen=True)
 class _NamedType:
-    r"""The name of a built-in type that cannot be pickled by
-    reference."""
+    r"""The name of a type that cannot be pickled by reference."""
 
     name: str
 
@@ -68,6 +68,11 @@ _UNPICKLABLE_TYPES: dict[str, type] = {
     "dict_values": type({}.values()),
     "dict_items": type({}.items()),
 }
+
+#: The types of the optional libraries that some versions give a name that ``pickle`` cannot
+#: find, as ``(module, attribute)``. The ``__qualname__`` of ``jax.Array`` is wrong in JAX 0.9
+#: and 0.10 (``jaxlib._jax.Array``).
+_MISNAMED_TYPES: tuple[tuple[str, str], ...] = (("jax", "Array"),)
 
 
 def _encode_type(key: type) -> type | _NamedType:
@@ -83,6 +88,10 @@ def _encode_type(key: type) -> type | _NamedType:
     for name, dtype in _UNPICKLABLE_TYPES.items():
         if key is dtype:
             return _NamedType(name)
+    for module, attribute in _MISNAMED_TYPES:
+        # A library that is not imported cannot own the key, so nothing is imported here.
+        if key is getattr(sys.modules.get(module), attribute, None):
+            return _NamedType(f"{module}:{attribute}")
     return key
 
 
@@ -96,7 +105,11 @@ def _decode_type(key: type | _NamedType) -> type:
     Returns:
         The type.
     """
-    return _UNPICKLABLE_TYPES[key.name] if isinstance(key, _NamedType) else key
+    if not isinstance(key, _NamedType):
+        return key
+    if key.name in _UNPICKLABLE_TYPES:
+        return _UNPICKLABLE_TYPES[key.name]
+    return pkgutil.resolve_name(key.name)
 
 
 #: Maximum number of entries kept in the ``resolve()`` cache.
