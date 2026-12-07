@@ -48,7 +48,7 @@ jobs:
         uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
-          package-extra: ${{ matrix.package-extra }}
+          package-extras: ${{ matrix.package-extra }}
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
       - name: Run package checks
@@ -88,14 +88,12 @@ jobs:
         uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
-          package-extra: all
+          package-extras: all
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
-          verify-sdist-extra: false
       - name: Run package checks
         env:
-          # The extras are not installed for the sdist (verify-sdist-extra: false)
-          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && 'all' || '' }}
+          PACKAGE_EXTRA: all
         run: |2
 
           set -euo pipefail
