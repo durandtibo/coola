@@ -120,7 +120,7 @@ jobs:
         shell: bash
         env:
           ARTIFACT: ${{ matrix.dist-type == 'wheel' && steps.verify.outputs.wheel-path || steps.verify.outputs.sdist-path }}
-          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && 'all' || '' }}
+          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && !endsWith(matrix.python-version, 't') && 'all' || '' }}
         run: |
           set -euo pipefail
           if [ -n "$PACKAGE_EXTRA" ]; then
@@ -130,8 +130,9 @@ jobs:
           fi
       - name: Run package checks
         env:
-          # The extras are not installed for the sdist
-          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && 'all' || '' }}
+          # The extras are not installed for the sdist (see above) nor for the free-threaded builds
+          # (the optional libraries have no free-threaded wheels and fail to build from source)
+          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && !endsWith(matrix.python-version, 't') && 'all' || '' }}
         run: |2
 
           set -euo pipefail
