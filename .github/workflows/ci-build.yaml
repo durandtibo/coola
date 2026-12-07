@@ -57,7 +57,8 @@ jobs:
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
       # The action installs the package in its own environment: install the verified artifact in
-      # the active environment for the package checks.
+      # the active environment for the package checks. --python is explicit because UV_PYTHON
+      # takes precedence over VIRTUAL_ENV.
       - name: Install the package
         shell: bash
         env:
@@ -66,9 +67,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$PACKAGE_EXTRA" ]; then
-            uv pip install "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
+            uv pip install --python "$VIRTUAL_ENV" "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
           else
-            uv pip install "$ARTIFACT"
+            uv pip install --python "$VIRTUAL_ENV" "$ARTIFACT"
           fi
       - name: Run package checks
         shell: bash
@@ -113,7 +114,8 @@ jobs:
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
       # The action installs the package in its own environment: install the verified artifact in
-      # the active environment for the package checks.
+      # the active environment for the package checks. --python is explicit because UV_PYTHON
+      # takes precedence over VIRTUAL_ENV.
       - name: Install the package
         shell: bash
         env:
@@ -122,9 +124,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$PACKAGE_EXTRA" ]; then
-            uv pip install "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
+            uv pip install --python "$VIRTUAL_ENV" "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
           else
-            uv pip install "$ARTIFACT"
+            uv pip install --python "$VIRTUAL_ENV" "$ARTIFACT"
           fi
       - name: Run package checks
         env:
