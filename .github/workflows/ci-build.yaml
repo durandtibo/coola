@@ -45,7 +45,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
       - name: Verify Build
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
           package-extra: ${{ matrix.package-extra }}
@@ -85,7 +85,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           activate-environment: true
       - name: Verify Build
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
           package-extra: all
