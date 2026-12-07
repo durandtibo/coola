@@ -18,6 +18,12 @@ if TYPE_CHECKING or is_xarray_available():
 else:  # pragma: no cover
     from coola.utils.fallback.xarray import xarray as xr
 
+# ``xr.Variable`` is generic: parametrize it so that the type is fully known.
+if TYPE_CHECKING:
+    _Variable = xr.Variable[Any, Any, Any]
+else:
+    _Variable = xr.Variable
+
 
 if TYPE_CHECKING:
     from coola.summary.base import Summarizer
@@ -91,7 +97,7 @@ class XarrayDatasetSummarizer(BaseMetadataSummarizer[xr.Dataset]):
         ]
 
 
-class XarrayVariableSummarizer(BaseMetadataSummarizer[xr.Variable]):
+class XarrayVariableSummarizer(BaseMetadataSummarizer[_Variable]):
     r"""Implement a summarizer for ``xarray.Variable`` objects.
 
     By default, it displays the metadata (type, dimensions, shape,
@@ -116,7 +122,7 @@ class XarrayVariableSummarizer(BaseMetadataSummarizer[xr.Variable]):
     def _check_dependencies(self) -> None:
         check_xarray()
 
-    def _describe(self, data: xr.Variable) -> list[Field]:
+    def _describe(self, data: _Variable) -> list[Field]:
         return [f"dims={data.dims}", f"shape={data.shape}", f"dtype={data.dtype}"]
 
 

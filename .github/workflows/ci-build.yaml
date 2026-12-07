@@ -44,13 +44,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # ratchet:astral-sh/setup-uv@v10.4.0
+        with:
+          activate-environment: true
       - name: Verify Build
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        id: verify
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
-          package-extra: ${{ matrix.package-extra }}
+          package-extras: ${{ matrix.package-extra }}
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
+      # The action installs the package in its own environment: install the verified artifact in
+      # the active environment for the package checks. --python is explicit because UV_PYTHON
+      # takes precedence over VIRTUAL_ENV.
+      - name: Install the package
+        shell: bash
+        env:
+          ARTIFACT: ${{ matrix.dist-type == 'wheel' && steps.verify.outputs.wheel-path || steps.verify.outputs.sdist-path }}
+          PACKAGE_EXTRA: ${{ matrix.package-extra }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PACKAGE_EXTRA" ]; then
+            uv pip install --python "$VIRTUAL_ENV" "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
+          else
+            uv pip install --python "$VIRTUAL_ENV" "$ARTIFACT"
+          fi
       - name: Run package checks
         shell: bash
         env:
@@ -85,17 +105,34 @@ jobs:
           python-version: ${{ matrix.python-version }}
           activate-environment: true
       - name: Verify Build
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        id: verify
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: coola
-          package-extra: all
+          # The extras are not defined in the sdist metadata (generated at build time)
+          package-extras: ${{ matrix.dist-type == 'wheel' && 'all' || '' }}
           package-dependencies: ""
           dist-type: ${{ matrix.dist-type }}
-          verify-sdist-extra: false
+      # The action installs the package in its own environment: install the verified artifact in
+      # the active environment for the package checks. --python is explicit because UV_PYTHON
+      # takes precedence over VIRTUAL_ENV.
+      - name: Install the package
+        shell: bash
+        env:
+          ARTIFACT: ${{ matrix.dist-type == 'wheel' && steps.verify.outputs.wheel-path || steps.verify.outputs.sdist-path }}
+          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && !endsWith(matrix.python-version, 't') && 'all' || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PACKAGE_EXTRA" ]; then
+            uv pip install --python "$VIRTUAL_ENV" "coola[$PACKAGE_EXTRA] @ file://$ARTIFACT"
+          else
+            uv pip install --python "$VIRTUAL_ENV" "$ARTIFACT"
+          fi
       - name: Run package checks
         env:
-          # The extras are not installed for the sdist (verify-sdist-extra: false)
-          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && 'all' || '' }}
+          # The extras are not installed for the sdist (see above) nor for the free-threaded builds
+          # (the optional libraries have no free-threaded wheels and fail to build from source)
+          PACKAGE_EXTRA: ${{ matrix.dist-type == 'wheel' && !endsWith(matrix.python-version, 't') && 'all' || '' }}
         run: |2
 
           set -euo pipefail

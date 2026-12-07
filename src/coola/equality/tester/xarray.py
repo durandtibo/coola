@@ -25,6 +25,12 @@ if TYPE_CHECKING or is_xarray_available():
 else:  # pragma: no cover
     from coola.utils.fallback.xarray import xarray as xr
 
+# ``xr.Variable`` is generic: parametrize it so that the type is fully known.
+if TYPE_CHECKING:
+    _Variable = xr.Variable[Any, Any, Any]
+else:
+    _Variable = xr.Variable
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -128,7 +134,7 @@ class XarrayDatasetEqualityTester(BaseEqualityTester[xr.Dataset]):
         return _attributes(actual, expected, ("data_vars", "coords", "attrs"))
 
 
-class XarrayVariableEqualityTester(BaseEqualityTester[xr.Variable]):
+class XarrayVariableEqualityTester(BaseEqualityTester[_Variable]):
     r"""Implement an equality tester for ``xarray.Variable``.
 
     This tester compares the data, the dimension names and the
@@ -163,7 +169,7 @@ class XarrayVariableEqualityTester(BaseEqualityTester[xr.Variable]):
         check_xarray()
 
     def objects_are_equal(
-        self, actual: xr.Variable, expected: xr.Variable, _ctx: Engine
+        self, actual: _Variable, expected: _Variable, _ctx: Engine
     ) -> Iterator[tuple[object, object, object]]:
         return _attributes(actual, expected, ("data", "dims", "attrs"))
 
