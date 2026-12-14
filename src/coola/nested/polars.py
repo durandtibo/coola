@@ -107,28 +107,31 @@ def _expand_list_columns(frame: pl.DataFrame, separator: str) -> pl.DataFrame:
     if not list_cols:
         return frame
 
-    expansions: dict[str, pl.Series] = {}
+    expansions: list[pl.Expr] = []
+    names: set[str] = set()
     expanded_cols: list[str] = []
     for col in list_cols:
-        series = frame[col]
-        if isinstance(series.dtype, pl.Array):
+        # Expressions are used instead of the ``Series.list`` namespace, which
+        # returns ``None`` with some polars/Python combinations.
+        expr = pl.col(col)
+        dtype = frame.schema[col]
+        if isinstance(dtype, pl.Array):
             # The ``list`` namespace is not defined for the ``Array`` dtype.
-            series = series.cast(pl.List(series.dtype.inner))
-        max_len = cast("int", series.list.len().max() or 0)
+            expr = expr.cast(pl.List(dtype.inner))
+        max_len = cast("int", frame.select(expr.list.len().max()).item() or 0)
         if max_len == 0:
             # Nothing to expand: dropping the column would lose it.
             continue
         expanded_cols.append(col)
         for i in range(max_len):
             name = f"{col}{separator}{i}"
-            if name in frame.columns or name in expansions:
+            if name in frame.columns or name in names:
                 msg = f"Cannot expand the list column {col!r}: the column {name!r} already exists"
                 raise ValueError(msg)
-            expansions[name] = series.list.get(i, null_on_oob=True)
+            names.add(name)
+            expansions.append(expr.list.get(i, null_on_oob=True).alias(name))
 
-    return frame.drop(expanded_cols).with_columns(
-        pl.Series(name, values) for name, values in expansions.items()
-    )
+    return frame.drop(expanded_cols).with_columns(frame.select(expansions))
 
 
 def _unnest_one_level(frame: pl.DataFrame, separator: str) -> pl.DataFrame:
