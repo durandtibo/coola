@@ -39,7 +39,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
 
+      # The matrix is the cross product of the Python versions and the package
+      # versions, so it contains pairs that do not exist (for example numpy 2.0.0
+      # does not support Python 3.14). feu exits with status 1 and prints False
+      # for such a pair. setup-venv-uv-action should skip it, but
+      # uv-install-package-action treats the status 1 as a failed query and
+      # fails the job. The pair is skipped here instead, before the action runs.
+      # Any other failure (invalid argument, no network) still fails the job.
+      - name: Check that the package version exists for the Python version
+        id: check-version
+        shell: bash
+        env:
+          PACKAGE_NAME: ${{ inputs.package-name }}
+          PACKAGE_VERSION: ${{ matrix.package-version }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/feu-venv"
+          "${RUNNER_TEMP}/feu-venv/bin/python" -m pip install --quiet "feu[cli]>=0.8.0,<1.0"
+          # The free-threaded suffix (3.13t) is kept: some versions have no free-threaded wheel
+          status=0
+          result=$("${RUNNER_TEMP}/feu-venv/bin/python" -m feu check-valid-version \
+            --pkg-name="${PACKAGE_NAME}" \
+            --pkg-version="${PACKAGE_VERSION}" \
+            --python-version="${PYTHON_VERSION}") || status=$?
+          if [ "${status}" -eq 0 ] && [ "${result}" = "True" ]; then
+            echo "valid=true" >> "${GITHUB_OUTPUT}"
+          elif [ "${status}" -eq 1 ] && [ "${result}" = "False" ]; then
+            echo "::warning::${PACKAGE_NAME} ${PACKAGE_VERSION} does not exist for Python ${PYTHON_VERSION}: skipping."
+            echo "valid=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::error::feu check-valid-version failed (status ${status}): '${result}'"
+            exit 1
+          fi
+
       - name: Setup python environment
+        if: ${{ steps.check-version.outputs.valid == 'true' }}
         uses: durandtibo/setup-venv-uv-action@6142e28631bebf642f8ff7087c8c8702f5d99c63 # ratchet:durandtibo/setup-venv-uv-action@v0.3.2
         with:
           package-name: ${{ inputs.package-name }}
@@ -50,5 +84,6 @@ jobs:
 
       # Run unit tests to verify compatibility
       - name: Run unit tests
+        if: ${{ steps.check-version.outputs.valid == 'true' }}
         run: |
           inv test.unit
