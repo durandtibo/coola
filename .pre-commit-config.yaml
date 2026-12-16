@@ -72,7 +72,7 @@ repos:
       # Enforces consistent shell script formatting.
       - id: shfmt
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       # Lints shell scripts for bugs and portability issues.
       - id: shellcheck
