@@ -50,7 +50,7 @@ jobs:
           activate-environment: true
       - name: Verify Build
         id: verify
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@666b82079954be2e7d42d2dd6b55ef66ef1a2776 # ratchet:durandtibo/verify-uv-build-action@v0.1.2
         with:
           package-name: coola
           package-extras: ${{ matrix.package-extra }}
@@ -106,7 +106,7 @@ jobs:
           activate-environment: true
       - name: Verify Build
         id: verify
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@666b82079954be2e7d42d2dd6b55ef66ef1a2776 # ratchet:durandtibo/verify-uv-build-action@v0.1.2
         with:
           package-name: coola
           # The extras are not defined in the sdist metadata (generated at build time)
