@@ -62,7 +62,9 @@ class NumpyArrayHasher(InlineDisplayMixin, BaseHasher["np.ndarray"]):
         if isinstance(data, np.ma.MaskedArray):
             tag = "numpy.ma.MaskedArray"
             mask = np.ma.getmaskarray(data).tobytes()
-            data = np.where(np.ma.getmaskarray(data), np.zeros_like(data.data), data.data)
+            data = np.asarray(
+                np.where(np.ma.getmaskarray(data), np.zeros_like(data.data), data.data)
+            )
         dtype = _dtype_str(data.dtype)
         if data.dtype.kind == "O":
             children = [dtype, data.shape, data.ravel().tolist()]
