@@ -15,7 +15,7 @@ packages = ["src/coola"]
 
 [project]
 name = "coola"
-version = "2.0.0a6"
+version = "2.0.0"
 description = "Library to compare, hash and summarize complex/nested objects"
 readme = "README.md"
 authors = [{ name = "Thibaut Durand", email = "durand.tibo+gh@gmail.com" }]
