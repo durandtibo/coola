@@ -33,6 +33,8 @@ jobs:
 
       - name: Setup python environment
         uses: durandtibo/setup-venv-uv-action@4038f13b21cef5d730f8411de865185ca804d6e3 # ratchet:durandtibo/setup-venv-uv-action@v0.3.3
+        with:
+          install-args: "--groups dev,docs,property"
 
       # Update pre-commit hooks to their latest versions
       - name: Autoupdate pre-commit hooks
