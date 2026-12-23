@@ -165,6 +165,8 @@ from coola.io import (
     BaseFileSaver,  # save (atomic), equal ; implement _save_file
     JsonLoader,
     JsonSaver,
+    JsonlLoader,
+    JsonlSaver,
     PickleLoader,
     PickleSaver,
     TextLoader,
@@ -173,6 +175,8 @@ from coola.io import (
     TorchSaver,  # lazy (torch)
     load_json,
     save_json,
+    load_jsonl,
+    save_jsonl,
     load_pickle,
     save_pickle,
     load_text,

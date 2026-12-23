@@ -12,7 +12,7 @@ The `coola.io` package provides:
 
 1. **Base classes** - `BaseLoader`, `BaseSaver`, and `BaseFileSaver` to define custom loaders
    and savers
-2. **Format-specific loaders and savers** - JSON, pickle, text, and PyTorch
+2. **Format-specific loaders and savers** - JSON, JSON Lines, pickle, text, and PyTorch
 3. **Functional shortcuts** - `load_*`/`save_*` functions for one-off usage without instantiating
    a loader or saver
 4. **Configuration utilities** - `resolve_loader`/`resolve_saver` to instantiate a loader or
@@ -60,7 +60,7 @@ Not guaranteed:
 ## Loading and Saving Data
 
 `load(path)` and `save(data, path)` pick the loader or the saver from the suffix of the path (`.json`,
-`.pkl` and `.pickle`, `.pt` and `.pth`, `.txt`, case-insensitive) and raise a `ValueError` for another
+`.jsonl`, `.pkl` and `.pickle`, `.pt` and `.pth`, `.txt`, case-insensitive) and raise a `ValueError` for another
 suffix. The keyword arguments are given to the loader or the saver. As with `PickleLoader`, `load`
 of a `.pkl` file executes the code of the file: only load a pickle file that you trust.
 
@@ -122,6 +122,29 @@ dataclasses, ...):
 ...     JsonSaver(indent=2, sort_keys=True).save({"b": 1, "a": 2}, path)
 
 ```
+
+### JSON Lines
+
+A JSON Lines file has one JSON value per line. `load_jsonl` returns the list of the records (blank
+lines are skipped) and `save_jsonl` writes an iterable of records, one per line.
+
+```pycon
+>>> import tempfile
+>>> from pathlib import Path
+>>> from coola.io import save_jsonl, load_jsonl
+>>> with tempfile.TemporaryDirectory() as tmpdir:
+...     path = Path(tmpdir).joinpath("data.jsonl")
+...     save_jsonl([{"key": 1}, {"key": 2}], path)
+...     data = load_jsonl(path)
+...     data
+...
+[{'key': 1}, {'key': 2}]
+
+```
+
+`JsonlLoader`/`JsonlSaver` are the class-based equivalents. `JsonlSaver` accepts `allow_nan` and
+`jsonable` like `JsonSaver`, and raises a `TypeError` for a `str`, `bytes` or mapping instead of an
+iterable of records.
 
 ### Pickle
 

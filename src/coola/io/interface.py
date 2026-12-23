@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 # ``.pt`` file.
 _LOADERS = {
     ".json": "coola.io.json.JsonLoader",
+    ".jsonl": "coola.io.jsonl.JsonlLoader",
     ".pkl": "coola.io.pickle.PickleLoader",
     ".pickle": "coola.io.pickle.PickleLoader",
     ".pt": "coola.io.torch.TorchLoader",
@@ -26,6 +27,7 @@ _LOADERS = {
 }
 _SAVERS = {
     ".json": "coola.io.json.JsonSaver",
+    ".jsonl": "coola.io.jsonl.JsonlSaver",
     ".pkl": "coola.io.pickle.PickleSaver",
     ".pickle": "coola.io.pickle.PickleSaver",
     ".pt": "coola.io.torch.TorchSaver",
@@ -37,7 +39,7 @@ _SAVERS = {
 def load(path: str | os.PathLike[str], **kwargs: Any) -> Any:
     r"""Load the data from a file, with the loader of its suffix.
 
-    The suffixes are ``.json`` (``JsonLoader``), ``.pkl`` and
+    The suffixes are ``.json`` (``JsonLoader``), ``.jsonl`` (``JsonlLoader``), ``.pkl`` and
     ``.pickle`` (``PickleLoader``), ``.pt`` and ``.pth``
     (``TorchLoader``) and ``.txt`` (``TextLoader``). The suffix is
     case-insensitive.
@@ -87,7 +89,7 @@ def save(
 ) -> None:
     r"""Save the data in a file, with the saver of its suffix.
 
-    The suffixes are ``.json`` (``JsonSaver``), ``.pkl`` and
+    The suffixes are ``.json`` (``JsonSaver``), ``.jsonl`` (``JsonlSaver``), ``.pkl`` and
     ``.pickle`` (``PickleSaver``), ``.pt`` and ``.pth``
     (``TorchSaver``) and ``.txt`` (``TextSaver``). The suffix is
     case-insensitive.
