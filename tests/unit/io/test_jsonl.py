@@ -2,14 +2,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import numpy as np
 import pytest
 
 from coola.io import JsonlLoader, JsonlSaver, JsonSaver, load_jsonl, save_jsonl
 from coola.testing.marks import numpy_available
+from coola.utils.imports import is_numpy_available
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+if is_numpy_available():
+    import numpy as np
 
 RECORDS = [{"key": 1}, {"key": 2, "other": "abc"}]
 
