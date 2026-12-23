@@ -137,7 +137,6 @@ lines are skipped) and `save_jsonl` writes an iterable of records, one per line.
 ...     save_jsonl([{"key": 1}, {"key": 2}], path)
 ...     data = load_jsonl(path)
 ...     data
-...
 [{'key': 1}, {'key': 2}]
 
 ```
