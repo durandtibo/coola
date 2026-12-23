@@ -3133,9 +3133,10 @@ designed around the following properties.</p>
 </ul>
 <h2 id="loading-and-saving-data">Loading and Saving Data<a class="headerlink" href="#loading-and-saving-data" title="Permanent link">&para;</a></h2>
 <p><code>load(path)</code> and <code>save(data, path)</code> pick the loader or the saver from the suffix of the path (<code>.json</code>,
-<code>.jsonl</code>, <code>.pkl</code> and <code>.pickle</code>, <code>.pt</code> and <code>.pth</code>, <code>.txt</code>, case-insensitive) and raise a <code>ValueError</code> for another
-suffix. The keyword arguments are given to the loader or the saver. As with <code>PickleLoader</code>, <code>load</code>
-of a <code>.pkl</code> file executes the code of the file: only load a pickle file that you trust.</p>
+<code>.jsonl</code>, <code>.pkl</code> and <code>.pickle</code>, <code>.pt</code> and <code>.pth</code>, <code>.txt</code>, case-insensitive) and raise a
+<code>ValueError</code> for another suffix. The keyword arguments are given to the loader or the saver. As with
+<code>PickleLoader</code>, <code>load</code> of a <code>.pkl</code> file executes the code of the file: only load a pickle file that
+you trust.</p>
 <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span><span class="p">,</span> <span class="n">save</span>
@@ -3190,7 +3191,6 @@ lines are skipped) and <code>save_jsonl</code> writes an iterable of records, on
 <span class="gp">... </span>    <span class="n">save_jsonl</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
 <span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 <span class="gp">... </span>    <span class="n">data</span>
-<span class="gp">...</span>
 <span class="go">[{'key': 1}, {'key': 2}]</span>
 </code></pre></div>
 <p><code>JsonlLoader</code>/<code>JsonlSaver</code> are the class-based equivalents. <code>JsonlSaver</code> accepts <code>allow_nan</code> and
