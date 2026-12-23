@@ -4,7 +4,16 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from coola.io import load, load_json, load_pickle, load_text, save, save_json
+from coola.io import (
+    load,
+    load_json,
+    load_jsonl,
+    load_pickle,
+    load_text,
+    save,
+    save_json,
+    save_jsonl,
+)
 from coola.testing.marks import torch_available
 
 if TYPE_CHECKING:
@@ -120,3 +129,15 @@ def test_load_missing_file_raises(tmp_path: Path) -> None:
 def test_load_unsupported_suffix_raises(tmp_path: Path, name: str) -> None:
     with pytest.raises(ValueError, match=r"suffix of the path"):
         load(tmp_path / name)
+
+
+@pytest.mark.parametrize("name", ["data.jsonl", "data.JSONL"])
+def test_save_jsonl(tmp_path: Path, name: str) -> None:
+    save([{"a": 1}, {"a": 2}], tmp_path / name)
+    assert load_jsonl(tmp_path / name) == [{"a": 1}, {"a": 2}]
+
+
+@pytest.mark.parametrize("name", ["data.jsonl", "data.JSONL"])
+def test_load_jsonl(tmp_path: Path, name: str) -> None:
+    save_jsonl([{"a": 1}, {"a": 2}], tmp_path / name)
+    assert load(tmp_path / name) == [{"a": 1}, {"a": 2}]

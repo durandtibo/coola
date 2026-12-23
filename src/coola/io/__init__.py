@@ -2,7 +2,7 @@ r"""Provide loaders and savers to read and write data to files.
 
 A loader reads one value from a file (``load(path)``) and a saver writes
 one value to a file (``save(data, path, exist_ok=False)``), with the same
-interface for every format: JSON, pickle, text and PyTorch. ``load`` and ``save`` pick the
+interface for every format: JSON, JSON Lines, pickle, text and PyTorch. ``load`` and ``save`` pick the
 loader or the saver from the suffix of the path. Each format
 has a class (``JsonLoader``, ``JsonSaver``, ...) and a function shortcut
 (``load_json``, ``save_json``, ...).
@@ -30,6 +30,8 @@ __all__ = [
     "BaseSaver",
     "JsonLoader",
     "JsonSaver",
+    "JsonlLoader",
+    "JsonlSaver",
     "PickleLoader",
     "PickleSaver",
     "TextLoader",
@@ -40,6 +42,7 @@ __all__ = [
     "is_saver_config",
     "load",
     "load_json",
+    "load_jsonl",
     "load_pickle",
     "load_text",
     "load_torch",
@@ -47,6 +50,7 @@ __all__ = [
     "resolve_saver",
     "save",
     "save_json",
+    "save_jsonl",
     "save_pickle",
     "save_text",
     "save_torch",
@@ -65,6 +69,7 @@ from coola.io.base import (
 )
 from coola.io.interface import load, save
 from coola.io.json import JsonLoader, JsonSaver, load_json, save_json
+from coola.io.jsonl import JsonlLoader, JsonlSaver, load_jsonl, save_jsonl
 from coola.io.pickle import PickleLoader, PickleSaver, load_pickle, save_pickle
 from coola.io.text import TextLoader, TextSaver, load_text, save_text
 from coola.utils.imports import lazy_exports
