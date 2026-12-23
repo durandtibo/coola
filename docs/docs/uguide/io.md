@@ -60,9 +60,10 @@ Not guaranteed:
 ## Loading and Saving Data
 
 `load(path)` and `save(data, path)` pick the loader or the saver from the suffix of the path (`.json`,
-`.jsonl`, `.pkl` and `.pickle`, `.pt` and `.pth`, `.txt`, case-insensitive) and raise a `ValueError` for another
-suffix. The keyword arguments are given to the loader or the saver. As with `PickleLoader`, `load`
-of a `.pkl` file executes the code of the file: only load a pickle file that you trust.
+`.jsonl`, `.pkl` and `.pickle`, `.pt` and `.pth`, `.txt`, case-insensitive) and raise a
+`ValueError` for another suffix. The keyword arguments are given to the loader or the saver. As with
+`PickleLoader`, `load` of a `.pkl` file executes the code of the file: only load a pickle file that
+you trust.
 
 ```pycon
 >>> import tempfile
@@ -137,7 +138,6 @@ lines are skipped) and `save_jsonl` writes an iterable of records, one per line.
 ...     save_jsonl([{"key": 1}, {"key": 2}], path)
 ...     data = load_jsonl(path)
 ...     data
-...
 [{'key': 1}, {'key': 2}]
 
 ```
