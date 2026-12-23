@@ -862,6 +862,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#json-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JSON Lines
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pickle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2853,6 +2864,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#json-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JSON Lines
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pickle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3014,7 +3036,7 @@ For a refresher, see the <a href="https://docs.python.org/tutorial/">Python tuto
 <ol>
 <li><strong>Base classes</strong> - <code>BaseLoader</code>, <code>BaseSaver</code>, and <code>BaseFileSaver</code> to define custom loaders
    and savers</li>
-<li><strong>Format-specific loaders and savers</strong> - JSON, pickle, text, and PyTorch</li>
+<li><strong>Format-specific loaders and savers</strong> - JSON, JSON Lines, pickle, text, and PyTorch</li>
 <li><strong>Functional shortcuts</strong> - <code>load_*</code>/<code>save_*</code> functions for one-off usage without instantiating
    a loader or saver</li>
 <li><strong>Configuration utilities</strong> - <code>resolve_loader</code>/<code>resolve_saver</code> to instantiate a loader or
@@ -3111,7 +3133,7 @@ designed around the following properties.</p>
 </ul>
 <h2 id="loading-and-saving-data">Loading and Saving Data<a class="headerlink" href="#loading-and-saving-data" title="Permanent link">&para;</a></h2>
 <p><code>load(path)</code> and <code>save(data, path)</code> pick the loader or the saver from the suffix of the path (<code>.json</code>,
-<code>.pkl</code> and <code>.pickle</code>, <code>.pt</code> and <code>.pth</code>, <code>.txt</code>, case-insensitive) and raise a <code>ValueError</code> for another
+<code>.jsonl</code>, <code>.pkl</code> and <code>.pickle</code>, <code>.pt</code> and <code>.pth</code>, <code>.txt</code>, case-insensitive) and raise a <code>ValueError</code> for another
 suffix. The keyword arguments are given to the loader or the saver. As with <code>PickleLoader</code>, <code>load</code>
 of a <code>.pkl</code> file executes the code of the file: only load a pickle file that you trust.</p>
 <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
@@ -3157,6 +3179,23 @@ dataclasses, ...):</p>
 <span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.json"</span><span class="p">)</span>
 <span class="gp">... </span>    <span class="n">JsonSaver</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">({</span><span class="s2">"b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="n">path</span><span class="p">)</span>
 </code></pre></div>
+<h3 id="json-lines">JSON Lines<a class="headerlink" href="#json-lines" title="Permanent link">&para;</a></h3>
+<p>A JSON Lines file has one JSON value per line. <code>load_jsonl</code> returns the list of the records (blank
+lines are skipped) and <code>save_jsonl</code> writes an iterable of records, one per line.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_jsonl</span><span class="p">,</span> <span class="n">load_jsonl</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.jsonl"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">save_jsonl</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span>
+<span class="gp">...</span>
+<span class="go">[{'key': 1}, {'key': 2}]</span>
+</code></pre></div>
+<p><code>JsonlLoader</code>/<code>JsonlSaver</code> are the class-based equivalents. <code>JsonlSaver</code> accepts <code>allow_nan</code> and
+<code>jsonable</code> like <code>JsonSaver</code>, and raises a <code>TypeError</code> for a <code>str</code>, <code>bytes</code> or mapping instead of an
+iterable of records.</p>
 <h3 id="pickle">Pickle<a class="headerlink" href="#pickle" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
