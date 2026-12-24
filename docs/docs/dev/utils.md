@@ -42,7 +42,8 @@ coola/utils/                      the helpers
 ├── integer.py                    int_repr
 ├── introspection.py              get_qualified_class_name, get_type_constructor, is_same_type,
 │                                 supports_methods, has_generated_dataclass_eq,
-│                                 get_all_child_classes, is_lambda_function, check_not_lambda_function
+│                                 get_all_child_classes, is_lambda_function, check_not_lambda_function,
+│                                 is_async_callable
 ├── logging.py                    CaptureHandler
 ├── lru.py                        LRUCache
 ├── mapping.py                    sort_by_keys, sort_by_values, get_first_value

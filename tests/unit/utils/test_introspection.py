@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -12,6 +13,7 @@ from coola.utils.introspection import (
     get_all_child_classes,
     get_qualified_class_name,
     has_generated_dataclass_eq,
+    is_async_callable,
     is_lambda_function,
     is_same_type,
     supports_methods,
@@ -429,3 +431,92 @@ def test_get_qualified_class_name_nested_class() -> None:
 def test_get_qualified_class_name_main_module_is_kept() -> None:
     cls = type("Fake", (), {"__module__": "__main__"})
     assert get_qualified_class_name(cls) == "__main__.Fake"
+
+
+#######################################
+#     Tests for is_async_callable     #
+#######################################
+
+
+async def async_func(x: int = 0) -> int:
+    return x
+
+
+def sync_func(x: int = 0) -> int:
+    return x
+
+
+class AsyncCallable:
+    async def __call__(self) -> int:
+        return 1
+
+
+class SyncCallable:
+    def __call__(self) -> int:
+        return 1
+
+
+class AsyncMethods:
+    async def method(self) -> int:
+        return 1
+
+
+class AsyncMeta(type):
+    async def __call__(cls) -> int:
+        return 1
+
+
+class WithAsyncMeta(metaclass=AsyncMeta):
+    pass
+
+
+def test_is_async_callable_async_function() -> None:
+    assert is_async_callable(async_func)
+
+
+def test_is_async_callable_sync_function() -> None:
+    assert not is_async_callable(sync_func)
+
+
+def test_is_async_callable_lambda() -> None:
+    assert not is_async_callable(lambda: 1)
+
+
+def test_is_async_callable_builtin() -> None:
+    assert not is_async_callable(len)
+
+
+def test_is_async_callable_async_bound_method() -> None:
+    assert is_async_callable(AsyncMethods().method)
+
+
+def test_is_async_callable_async_call_instance() -> None:
+    assert is_async_callable(AsyncCallable())
+
+
+def test_is_async_callable_sync_call_instance() -> None:
+    assert not is_async_callable(SyncCallable())
+
+
+def test_is_async_callable_plain_class() -> None:
+    assert not is_async_callable(SyncCallable)
+
+
+def test_is_async_callable_class_with_async_metaclass() -> None:
+    assert is_async_callable(WithAsyncMeta)
+
+
+def test_is_async_callable_partial_async() -> None:
+    assert is_async_callable(functools.partial(async_func, 1))
+
+
+def test_is_async_callable_partial_sync() -> None:
+    assert not is_async_callable(functools.partial(sync_func, 1))
+
+
+def test_is_async_callable_nested_partial_async() -> None:
+    assert is_async_callable(functools.partial(functools.partial(async_func, 1)))
+
+
+def test_is_async_callable_partial_async_call_instance() -> None:
+    assert is_async_callable(functools.partial(AsyncCallable()))
