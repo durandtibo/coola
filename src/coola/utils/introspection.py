@@ -14,12 +14,14 @@ __all__ = [
     "get_qualified_class_name",
     "get_type_constructor",
     "has_generated_dataclass_eq",
+    "is_async_callable",
     "is_lambda_function",
     "is_same_type",
     "supports_methods",
 ]
 
 import dataclasses
+import functools
 import inspect
 from typing import TYPE_CHECKING, Any, TypeGuard, TypeVar, cast
 
@@ -276,3 +278,36 @@ def has_generated_dataclass_eq(data_type: type) -> bool:
         return False
     code = getattr(data_type.__eq__, "__code__", None)
     return code is not None and code.co_filename == "<string>"
+
+
+def is_async_callable(func: Callable[..., Any]) -> bool:
+    r"""Indicate whether calling a callable returns a coroutine.
+
+    Args:
+        func: The callable to inspect.
+
+    Returns:
+        ``True`` if ``func``, or the ``__call__`` method of its type, is a
+            coroutine function. A ``functools.partial`` is judged by the
+            callable that it wraps.
+
+    Example:
+        ```pycon
+        >>> from functools import partial
+        >>> from coola.utils.introspection import is_async_callable
+        >>> async def fetch(x): ...
+        >>> def compute(x): ...
+        >>> is_async_callable(fetch)
+        True
+        >>> is_async_callable(partial(fetch, 1))
+        True
+        >>> is_async_callable(compute)
+        False
+
+        ```
+    """
+    while isinstance(func, functools.partial):
+        func = func.func
+    # The method of the type is what a call runs: for a class, it is the
+    # one of its metaclass, not the one of its instances.
+    return inspect.iscoroutinefunction(func) or inspect.iscoroutinefunction(type(func).__call__)
