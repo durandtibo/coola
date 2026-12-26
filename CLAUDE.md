@@ -54,6 +54,9 @@
   or membership check, and do not add a validator that is one `isinstance` or one comparison.
 - Prefer `LazySingleton` for lazily built process-wide objects, not `functools.cache`.
 - Keep new options keyword-only (`*`), as `hash_object` does.
+- Use `pathlib` (`Path`) for path manipulation and filesystem operations, not `os` or `os.path`
+  (for example `Path.exists()`, `Path.mkdir(parents=True, exist_ok=True)`, `Path.read_text()`,
+  `path / "name"`, not `os.path.exists`, `os.makedirs`, `os.path.join`).
 - Optional libraries (numpy, torch, pandas, polars, ...) are imported lazily; do not import them
   at module level in `src`.
 - Every function, public or private (leading underscore), needs a docstring and its own unit
