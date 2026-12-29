@@ -1,8 +1,8 @@
 r"""Implement the closeness of two polars series without NumPy.
 
 The rule is the one of ``coola.equality._helpers.elementwise``, written
-with polars expressions, so that the polars objects can be compared
-when NumPy is not installed.
+with polars expressions, so that the polars objects can be compared when
+NumPy is not installed.
 """
 
 from __future__ import annotations
@@ -129,7 +129,10 @@ def _float_close(
 def _integer_close(series1: pl.Series, series2: pl.Series, atol: float, rtol: float) -> pl.Series:
     r"""Indicate for each row if two integer series are close.
 
-    The difference is computed exactly with 128-bit integers.
+    The difference is exact: each integer is split into a high and a
+    low 32-bit part, whose differences are exact in ``float64``, so the
+    difference is rounded only once. It does not need a 128-bit
+    integer, which old versions of polars do not have.
 
     Args:
         series1: The first series.
@@ -140,10 +143,21 @@ def _integer_close(series1: pl.Series, series2: pl.Series, atol: float, rtol: fl
     Returns:
         A boolean series.
     """
-    a = series1.cast(pl.Int128).fill_null(0).alias("a")
-    b = series2.cast(pl.Int128).fill_null(0).alias("b")
+    wide = pl.UInt64 if series1.dtype.is_unsigned_integer() else pl.Int64
+    a = series1.cast(wide).fill_null(0).alias("a")
+    b = series2.cast(wide).fill_null(0).alias("b")
     frame = pl.DataFrame([a, b])
-    difference = (pl.col("a") - pl.col("b")).abs().cast(pl.Float64)
-    scale = pl.max_horizontal(pl.col("a").abs(), pl.col("b").abs()).cast(pl.Float64)
+    base = 4294967296  # 2**32
+
+    def high(name: str) -> pl.Expr:
+        return (pl.col(name) // base).cast(pl.Float64)
+
+    def low(name: str) -> pl.Expr:
+        return (pl.col(name) % base).cast(pl.Float64)
+
+    difference = ((high("a") - high("b")) * float(base) + (low("a") - low("b"))).abs()
+    scale = pl.max_horizontal(
+        pl.col("a").cast(pl.Float64).abs(), pl.col("b").cast(pl.Float64).abs()
+    )
     close = (pl.col("a") == pl.col("b")) | (difference <= atol + rtol * scale)
     return frame.select(close.alias("close")).to_series()
