@@ -18,7 +18,7 @@ from coola.equality.tester.polars import (
     get_default_testers,
 )
 from coola.testing.marks import numpy_available, polars_available
-from coola.utils.imports import MissingPackageError, is_polars_available
+from coola.utils.imports import is_polars_available
 from tests.unit.equality.utils import ExamplePair
 
 if is_polars_available():
@@ -304,21 +304,18 @@ SERIES_NOT_EQUAL = [
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), FRAME_EQUAL)
 def test_frame_equal(actual: pl.DataFrame, expected: pl.DataFrame) -> None:
     assert objects_are_equal(actual, expected)
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), FRAME_NOT_EQUAL)
 def test_frame_not_equal(actual: pl.DataFrame, expected: pl.DataFrame) -> None:
     assert not objects_are_equal(actual, expected)
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), FRAME_NOT_EQUAL)
 def test_frame_not_equal_symmetric(actual: pl.DataFrame, expected: pl.DataFrame) -> None:
     assert not objects_are_equal(expected, actual)
@@ -330,19 +327,16 @@ def test_frame_not_equal_to_a_series() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_nan_is_not_equal_by_default() -> None:
     assert not objects_are_equal(pl.DataFrame({"a": [NAN]}), pl.DataFrame({"a": [NAN]}))
 
 
 @polars_available
-@numpy_available
 def test_frame_nan_is_equal_with_equal_nan() -> None:
     assert objects_are_equal(pl.DataFrame({"a": [NAN]}), pl.DataFrame({"a": [NAN]}), equal_nan=True)
 
 
 @polars_available
-@numpy_available
 def test_frame_null_is_not_nan() -> None:
     assert not objects_are_equal(
         pl.DataFrame({"a": [None]}, schema={"a": pl.Float64}), pl.DataFrame({"a": [NAN]})
@@ -350,7 +344,6 @@ def test_frame_null_is_not_nan() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_tolerance_true() -> None:
     assert objects_are_allclose(
         pl.DataFrame({"a": [1.0, 2.0]}), pl.DataFrame({"a": [1.0, 2.05]}), atol=0.1, rtol=0.0
@@ -358,7 +351,6 @@ def test_frame_tolerance_true() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_tolerance_false() -> None:
     assert not objects_are_allclose(
         pl.DataFrame({"a": [1.0]}), pl.DataFrame({"a": [1.5]}), atol=0.1, rtol=0.0
@@ -366,7 +358,6 @@ def test_frame_tolerance_false() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_tolerance_with_nulls() -> None:
     assert objects_are_allclose(
         pl.DataFrame({"a": [1.0, None]}), pl.DataFrame({"a": [1.05, None]}), atol=0.1
@@ -374,7 +365,6 @@ def test_frame_tolerance_with_nulls() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_tolerance_on_durations_is_in_seconds() -> None:
     assert objects_are_allclose(
         pl.DataFrame({"a": [timedelta(seconds=1)]}),
@@ -398,7 +388,6 @@ def test_frame_tolerance_does_not_apply_to_booleans() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_integers_above_2_53_are_exact() -> None:
     assert not objects_are_allclose(
         pl.DataFrame({"a": [2**62]}), pl.DataFrame({"a": [2**62 + 1]}), atol=0.5, rtol=0.0
@@ -406,7 +395,6 @@ def test_frame_integers_above_2_53_are_exact() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_compare_different_values() -> None:
     result = compare(pl.DataFrame({"a": [1], "b": [1]}), pl.DataFrame({"a": [1], "b": [2]}))
     assert result.reason == "tables have different values: column 'b' differs at row 0: 1 vs 2"
@@ -419,14 +407,12 @@ def test_frame_compare_different_structure() -> None:
 
 
 @polars_available
-@numpy_available
 def test_frame_compare_in_a_dict() -> None:
     result = compare({"k": pl.DataFrame({"a": [1]})}, {"k": pl.DataFrame({"a": [2]})})
     assert result.path == ("k",)
 
 
 @polars_available
-@numpy_available
 def test_frame_compare_the_whole_result() -> None:
     result = compare(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [2]}))
     assert (result.equal, result.path, result.reason) == (
@@ -442,46 +428,39 @@ def test_frame_compare_the_whole_result() -> None:
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), SERIES_EQUAL)
 def test_series_equal(actual: pl.Series, expected: pl.Series) -> None:
     assert objects_are_equal(actual, expected)
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), SERIES_NOT_EQUAL)
 def test_series_not_equal(actual: pl.Series, expected: pl.Series) -> None:
     assert not objects_are_equal(actual, expected)
 
 
 @polars_available
-@numpy_available
 @pytest.mark.parametrize(("actual", "expected"), SERIES_NOT_EQUAL)
 def test_series_not_equal_symmetric(actual: pl.Series, expected: pl.Series) -> None:
     assert not objects_are_equal(expected, actual)
 
 
 @polars_available
-@numpy_available
 def test_series_nan_is_not_equal_by_default() -> None:
     assert not objects_are_equal(pl.Series([NAN]), pl.Series([NAN]))
 
 
 @polars_available
-@numpy_available
 def test_series_nan_is_equal_with_equal_nan() -> None:
     assert objects_are_equal(pl.Series([NAN]), pl.Series([NAN]), equal_nan=True)
 
 
 @polars_available
-@numpy_available
 def test_series_tolerance() -> None:
     assert objects_are_allclose(pl.Series([1.0, 2.0]), pl.Series([1.0, 2.05]), atol=0.1)
 
 
 @polars_available
-@numpy_available
 def test_series_compare_different_values() -> None:
     assert (
         compare(pl.Series([1]), pl.Series([2])).reason
@@ -529,26 +508,29 @@ def test_get_default_testers_without_polars() -> None:
 #############################
 
 
-def _raise_missing_numpy() -> None:
-    msg = "'numpy' package is required but not installed."
-    raise MissingPackageError(msg)
+@polars_available
+@pytest.mark.parametrize(
+    ("series", "kind"),
+    [
+        pytest.param(pl.Series([1, 2]), "numeric", id="integer"),
+        pytest.param(pl.Series([1.5, 2.5]), "numeric", id="float"),
+        pytest.param(pl.Series([timedelta(seconds=1)]), "duration", id="duration"),
+    ],
+)
+def test_column_without_numpy_keeps_the_series(series: Any, kind: str) -> None:
+    with patch("coola.equality.tester.polars.is_numpy_available", return_value=False):
+        column = _column("a", series)
+    assert (column.kind, column.values is series, column.first_difference is not None) == (
+        kind,
+        True,
+        True,
+    )
 
 
 @polars_available
-@pytest.mark.parametrize(
-    "series",
-    [
-        pytest.param(pl.Series([1, 2]), id="integer"),
-        pytest.param(pl.Series([1.5, 2.5]), id="float"),
-        pytest.param(pl.Series([timedelta(seconds=1)]), id="duration"),
-    ],
-)
-def test_column_requires_numpy(series: Any) -> None:
-    with (
-        patch("coola.equality.tester.polars.check_numpy", _raise_missing_numpy),
-        pytest.raises(MissingPackageError, match=r"numpy"),
-    ):
-        _column("a", series)
+@numpy_available
+def test_column_with_numpy_has_no_first_difference() -> None:
+    assert _column("a", pl.Series([1, 2])).first_difference is None
 
 
 @polars_available
@@ -559,9 +541,74 @@ def test_column_requires_numpy(series: Any) -> None:
         pytest.param(pl.Series([True, False]), id="boolean"),
     ],
 )
-def test_column_exact_does_not_require_numpy(series: Any) -> None:
-    with patch("coola.equality.tester.polars.check_numpy", _raise_missing_numpy):
+def test_column_exact_without_numpy(series: Any) -> None:
+    with patch("coola.equality.tester.polars.is_numpy_available", return_value=False):
         assert _column("a", series).kind == "exact"
+
+
+@polars_available
+@pytest.mark.parametrize(
+    ("actual", "expected", "kwargs", "result"),
+    [
+        pytest.param(pl.Series([1.0, 2.0]), pl.Series([1.0, 2.0]), {}, True, id="equal"),
+        pytest.param(pl.Series([1.0, 2.0]), pl.Series([1.0, 3.0]), {}, False, id="different"),
+        pytest.param(pl.Series([1.0]), pl.Series([1.05]), {"atol": 0.1}, True, id="atol"),
+        pytest.param(pl.Series([100.0]), pl.Series([101.0]), {"rtol": 0.1}, True, id="rtol"),
+        pytest.param(pl.Series([NAN]), pl.Series([NAN]), {}, False, id="nan"),
+        pytest.param(pl.Series([NAN]), pl.Series([NAN]), {"equal_nan": True}, True, id="equal-nan"),
+        pytest.param(pl.Series([None, 1.0]), pl.Series([None, 1.0]), {}, True, id="nulls"),
+        pytest.param(pl.Series([None, 1.0]), pl.Series([1.0, None]), {}, False, id="null-mask"),
+        pytest.param(pl.Series([float("inf")]), pl.Series([float("inf")]), {}, True, id="infinity"),
+        pytest.param(
+            pl.Series([2**62]),
+            pl.Series([2**62 + 1]),
+            {"atol": 0.5, "rtol": 0.0},
+            False,
+            id="large-integers",
+        ),
+        pytest.param(
+            pl.Series([2**64 - 1], dtype=pl.UInt64),
+            pl.Series([0], dtype=pl.UInt64),
+            {"atol": 1.0},
+            False,
+            id="unsigned",
+        ),
+        pytest.param(
+            pl.Series([timedelta(seconds=1)]),
+            pl.Series([timedelta(seconds=1, milliseconds=1)]),
+            {"atol": 0.01},
+            True,
+            id="duration-atol-in-seconds",
+        ),
+        pytest.param(
+            pl.Series([timedelta(seconds=1)]),
+            pl.Series([timedelta(seconds=2)]),
+            {"atol": 0.01},
+            False,
+            id="duration-different",
+        ),
+    ],
+)
+def test_allclose_without_numpy_agrees_with_numpy(
+    actual: Any, expected: Any, kwargs: dict, result: bool
+) -> None:
+    with patch("coola.equality.tester.polars.is_numpy_available", return_value=False):
+        assert objects_are_allclose(actual, expected, **kwargs) is result
+
+
+@polars_available
+def test_frame_without_numpy_compares_the_whole_result() -> None:
+    frame = pl.DataFrame({"a": [1, 2], "b": [1.0, 2.0], "c": ["x", "y"]})
+    with patch("coola.equality.tester.polars.is_numpy_available", return_value=False):
+        result = compare(frame, frame.with_columns(pl.Series("b", [1.0, 3.0])))
+    assert result.reason == "tables have different values: column 'b' differs at row 1: 2.0 vs 3.0"
+
+
+@polars_available
+def test_series_without_numpy_null_in_the_reason() -> None:
+    with patch("coola.equality.tester.polars.is_numpy_available", return_value=False):
+        result = compare(pl.Series([1, None]), pl.Series([1, 2]))
+    assert result.reason == "series have different values at row 1: None vs 2"
 
 
 ###################################################
@@ -622,14 +669,12 @@ VALUE_REASONS = [
         pl.DataFrame({"a": [1.0, 2.0, 4.0]}),
         "tables have different values: column 'a' differs at row 2: 3.0 vs 4.0",
         id="float column",
-        marks=numpy_available,
     ),
     pytest.param(
         pl.DataFrame({"a": [1, 2], "b": ["x", "y"]}),
         pl.DataFrame({"a": [1, 2], "b": ["x", "z"]}),
         "tables have different values: column 'b' differs at row 1: 'y' vs 'z'",
         id="string column",
-        marks=numpy_available,
     ),
     pytest.param(
         pl.DataFrame({"a": ["x", "y"]}),
@@ -642,7 +687,6 @@ VALUE_REASONS = [
         pl.DataFrame({"a": [1, 2]}),
         "tables have different values: column 'a' differs at row 1: None vs 2",
         id="integer column with a null",
-        marks=numpy_available,
     ),
     pytest.param(
         pl.Series([True, False]),
