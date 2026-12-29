@@ -2362,6 +2362,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#coola.io.JsonlLoader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JsonlLoader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coola.io.JsonlSaver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JsonlSaver
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coola.io.PickleLoader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2472,6 +2494,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#coola.io.load_jsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load_jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coola.io.load_pickle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2542,6 +2575,17 @@
     <span class="md-ellipsis">
       
         save_json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coola.io.save_jsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save_jsonl
       
     </span>
   </a>
@@ -3541,6 +3585,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#coola.io.JsonlLoader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JsonlLoader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coola.io.JsonlSaver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JsonlSaver
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coola.io.PickleLoader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3651,6 +3717,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#coola.io.load_jsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load_jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coola.io.load_pickle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3721,6 +3798,17 @@
     <span class="md-ellipsis">
       
         save_json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coola.io.save_jsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save_jsonl
       
     </span>
   </a>
@@ -4213,7 +4301,7 @@
         <p>Provide loaders and savers to read and write data to files.</p>
 <p>A loader reads one value from a file (<code>load(path)</code>) and a saver writes
 one value to a file (<code>save(data, path, exist_ok=False)</code>), with the same
-interface for every format: JSON, pickle, text and PyTorch. <code>load</code> and <code>save</code> pick the
+interface for every format: JSON, JSON Lines, pickle, text and PyTorch. <code>load</code> and <code>save</code> pick the
 loader or the saver from the suffix of the path. Each format
 has a class (<code>JsonLoader</code>, <code>JsonSaver</code>, ...) and a function shortcut
 (<code>load_json</code>, <code>save_json</code>, ...).</p>
@@ -5316,6 +5404,260 @@ NumPy arrays, ...) are converted. Defaults to <code>False</code>.</p>
 
 
 
+<h3 id="coola.io.JsonlLoader" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">coola.io.JsonlLoader</span>
+
+
+<a href="#coola.io.JsonlLoader" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="coola.io.base.BaseLoader" href="#coola.io.base.BaseLoader">BaseLoader</a>[<span title="list">list</span>[<span title="typing.Any">Any</span>]]</code></p>
+
+
+
+        <p>Implement a data loader to load the records of a JSONL file.</p>
+<p>Each non-blank line of the file is parsed as a JSON value.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>encoding</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The encoding of the file, which should be the one
+used to save it. Defaults to <code>"utf-8"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_jsonl</span><span class="p">,</span> <span class="n">JsonlLoader</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.jsonl"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">save_jsonl</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">JsonlLoader</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span>
+<span class="gp">...</span>
+<span class="go">[{'key': 1}, {'key': 2}]</span>
+</code></pre></div>
+</details>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="coola.io.JsonlSaver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">coola.io.JsonlSaver</span>
+
+
+<a href="#coola.io.JsonlSaver" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="coola.io.base.BaseFileSaver" href="#coola.io.base.BaseFileSaver">BaseFileSaver</a>[<span title="collections.abc.Iterable">Iterable</span>[<span title="typing.Any">Any</span>]]</code></p>
+
+
+
+        <p>Implement a file saver to save records in a JSONL file.</p>
+<p>Each record is written on its own line.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>encoding</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file encoding to use when writing the file.
+Defaults to <code>"utf-8"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>allow_nan</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>False</code> (the default), <code>NaN</code> and infinite
+floats raise a <code>ValueError</code>, because the file would not be
+valid JSON. If <code>True</code>, they are written as the
+non-standard <code>NaN</code>/<code>Infinity</code> tokens.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>jsonable</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>True</code>, each record is converted with
+<code>coola.jsonable.to_jsonable</code> before it is written.
+Defaults to <code>False</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(when saving) if the data is a <code>str</code>, <code>bytes</code> or
+a mapping instead of an iterable of records, or if a record
+is not JSON serializable.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsonlSaver</span><span class="p">,</span> <span class="n">JsonlLoader</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.jsonl"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">JsonlSaver</span><span class="p">()</span><span class="o">.</span><span class="n">save</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">JsonlLoader</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span>
+<span class="gp">...</span>
+<span class="go">[{'key': 1}, {'key': 2}]</span>
+</code></pre></div>
+</details>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h3 id="coola.io.PickleLoader" class="doc doc-heading">
             <span class="doc doc-object-name doc-class-name">coola.io.PickleLoader</span>
 
@@ -6256,7 +6598,7 @@ only with <code>allowed_prefixes</code> or <code>import_target=True</code>: see
     <div class="doc doc-contents ">
 
         <p>Load the data from a file, with the loader of its suffix.</p>
-<p>The suffixes are <code>.json</code> (<code>JsonLoader</code>), <code>.pkl</code> and
+<p>The suffixes are <code>.json</code> (<code>JsonLoader</code>), <code>.jsonl</code> (<code>JsonlLoader</code>), <code>.pkl</code> and
 <code>.pickle</code> (<code>PickleLoader</code>), <code>.pt</code> and <code>.pth</code>
 (<code>TorchLoader</code>) and <code>.txt</code> (<code>TextLoader</code>). The suffix is
 case-insensitive.</p>
@@ -6482,6 +6824,114 @@ is detected (UTF-8, UTF-16 and UTF-32 only).</p>
 <span class="gp">... </span>    <span class="n">data</span>
 <span class="gp">...</span>
 <span class="go">{'key1': [1, 2, 3], 'key2': 'abc'}</span>
+</code></pre></div>
+</details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="coola.io.load_jsonl" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">coola.io.load_jsonl</span>
+
+
+<a href="#coola.io.load_jsonl" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load_jsonl</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="os.PathLike">PathLike</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+    <span class="n">encoding</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="n"><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Load the records from a given JSONL file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="os.PathLike">PathLike</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path to the JSONL file. A <code>str</code> or any path-like object is converted to a <code>Path</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>encoding</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The encoding of the file. Defaults to <code>"utf-8"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="list">list</span>[<span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The list of the records, one per non-blank line.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_jsonl</span><span class="p">,</span> <span class="n">load_jsonl</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.jsonl"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">save_jsonl</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span>
+<span class="gp">...</span>
+<span class="go">[{'key': 1}, {'key': 2}]</span>
 </code></pre></div>
 </details>
 
@@ -7104,7 +7554,7 @@ without it, as this is a remote-code-execution vector.</p>
     <div class="doc doc-contents ">
 
         <p>Save the data in a file, with the saver of its suffix.</p>
-<p>The suffixes are <code>.json</code> (<code>JsonSaver</code>), <code>.pkl</code> and
+<p>The suffixes are <code>.json</code> (<code>JsonSaver</code>), <code>.jsonl</code> (<code>JsonlSaver</code>), <code>.pkl</code> and
 <code>.pickle</code> (<code>PickleSaver</code>), <code>.pt</code> and <code>.pth</code>
 (<code>TorchSaver</code>) and <code>.txt</code> (<code>TextSaver</code>). The suffix is
 case-insensitive.</p>
@@ -7497,6 +7947,235 @@ Defaults to <code>False</code>.</p>
 <span class="gp">... </span>    <span class="n">data</span>
 <span class="gp">...</span>
 <span class="go">{'key1': [1, 2, 3], 'key2': 'abc'}</span>
+</code></pre></div>
+</details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="coola.io.save_jsonl" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">coola.io.save_jsonl</span>
+
+
+<a href="#coola.io.save_jsonl" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">save_jsonl</span><span class="p">(</span>
+    <span class="n">to_save</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="os.PathLike">PathLike</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">encoding</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="n"><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></span><span class="p">,</span>
+    <span class="n">exist_ok</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">fsync</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">allow_nan</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">jsonable</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Save the given records in a JSONL file, one record per line.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>to_save</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The iterable of records to write (e.g. a list of
+dictionaries).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="os.PathLike">PathLike</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path where to write the JSONL file. A <code>str</code> or any path-like object is converted to a <code>Path</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>encoding</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file encoding to use when writing the file.
+Defaults to <code>"utf-8"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="coola.io.jsonl.DEFAULT_ENCODING">DEFAULT_ENCODING</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>exist_ok</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>exist_ok</code> is <code>False</code> (the default),
+<code>FileExistsError</code> is raised if the target file
+already exists. If <code>exist_ok</code> is <code>True</code>,
+<code>FileExistsError</code> will not be raised unless the
+given path already exists in the file system and is
+not a file.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fsync</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>True</code>, flush the data to the disk before committing
+the file, so it survives a power failure or a system crash.
+It is slower. Defaults to <code>False</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>allow_nan</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>False</code> (the default), <code>NaN</code> and infinite
+floats raise a <code>ValueError</code>. If <code>True</code>, they are
+written as the non-standard <code>NaN</code>/<code>Infinity</code> tokens.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>jsonable</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>True</code>, convert each record with
+<code>coola.jsonable.to_jsonable</code> before it is written.
+Defaults to <code>False</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="FileExistsError">FileExistsError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if the file already exists.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>to_save</code> is a <code>str</code>, <code>bytes</code> or a mapping,
+or a record is not JSON serializable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a record has a <code>NaN</code> or an infinite float and
+<code>allow_nan</code> is <code>False</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">coola.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_jsonl</span><span class="p">,</span> <span class="n">load_jsonl</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data.jsonl"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">save_jsonl</span><span class="p">([{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">"key"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}],</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">data</span>
+<span class="gp">...</span>
+<span class="go">[{'key': 1}, {'key': 2}]</span>
 </code></pre></div>
 </details>
 
