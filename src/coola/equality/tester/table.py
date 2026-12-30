@@ -21,6 +21,7 @@ from coola.equality.tester.base import BaseEqualityTester
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from coola.equality.config import EqualityConfig
     from coola.equality.engine import Engine
 
 
@@ -51,6 +52,13 @@ class Column:
             ``(row, value, other value)`` or ``None`` if it cannot be
             found. It is only called to explain a difference. If
             ``None``, the row is not reported for this column.
+        first_difference: The function that finds the first row where
+            the ``values`` of two numeric or duration columns are not
+            close, with the ``EqualityConfig`` of the comparison, or
+            ``None`` if they are close. If it is set, the ``values`` are
+            not NumPy arrays (they are polars series, compared without
+            NumPy) and ``nulls`` is not used: the function handles the
+            nulls.
     """
 
     name: object
@@ -59,6 +67,7 @@ class Column:
     nulls: Any = None
     equals: Callable[[Any, Any], bool] = operator.eq
     difference: Callable[[Any, Any], tuple[int, Any, Any] | None] | None = None
+    first_difference: Callable[[Any, Any, EqualityConfig], int | None] | None = None
 
 
 class Table(Protocol):
@@ -214,6 +223,8 @@ def column_close(column: Column, other: Column, ctx: Engine) -> bool:
     """
     if column.kind == "exact":
         return column.equals(column.values, other.values)
+    if column.first_difference is not None:
+        return column.first_difference(column.values, other.values, ctx.config) is None
     from coola.equality._helpers.numpy import array_equal  # noqa: PLC0415
 
     if column.nulls is not None and not bool((column.nulls == other.nulls).all()):
@@ -261,6 +272,9 @@ def column_difference(column: Column, other: Column, ctx: Engine) -> tuple[int, 
             return None
         row, value, other_value = found
         return row, _plain(value), _plain(other_value)
+    if column.first_difference is not None:
+        row = column.first_difference(column.values, other.values, ctx.config)
+        return None if row is None else (row, column.values[row], other.values[row])
     from coola.equality._helpers.numpy import array_close  # noqa: PLC0415
 
     different = ~array_close(column.values, other.values, ctx.config)

@@ -17,8 +17,9 @@ __all__ = [
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
+from coola.equality._helpers.polars import first_series_difference
 from coola.equality.tester.table import Column, TableEqualityTester
-from coola.utils.imports import check_numpy, is_polars_available
+from coola.utils.imports import is_numpy_available, is_polars_available
 
 if TYPE_CHECKING or is_polars_available():
     import polars as pl
@@ -199,7 +200,8 @@ def _column(name: object, series: pl.Series) -> Column:
     - numeric (integers and floats): the nulls are at the same
       positions, then the values are compared with the shared numeric
       rule (tolerance, ``equal_nan``);
-    - duration: same, on the durations;
+    - duration: same, on the durations (``atol`` is a number of
+      seconds);
     - other (booleans, strings, categories, instants, decimals, nested
       values, ...): the ``equals`` of polars. It never sees the
       tolerance or ``equal_nan``, and a null is equal to a null.
@@ -211,23 +213,24 @@ def _column(name: object, series: pl.Series) -> Column:
     Returns:
         The column.
 
-    Raises:
-        MissingPackageError: If ``numpy`` is not installed and the
-            series has a numeric or duration data type: the values are
-            converted to NumPy arrays.
+    If ``numpy`` is installed, the numeric and duration values are
+    converted to NumPy arrays, which are shared with the other
+    libraries. Otherwise, they are compared with polars expressions
+    (same rule, same result).
     """
     dtype = series.dtype
-    if dtype.is_integer() or dtype.is_float():
-        check_numpy()
-        return Column(name, "numeric", series.fill_null(0).to_numpy(), series.is_null().to_numpy())
-    if isinstance(dtype, pl.Duration):
-        check_numpy()
-        return Column(
-            name,
-            "duration",
-            series.fill_null(timedelta(0)).to_numpy(),
-            series.is_null().to_numpy(),
-        )
+    kind = (
+        "numeric"
+        if dtype.is_integer() or dtype.is_float()
+        else "duration"
+        if isinstance(dtype, pl.Duration)
+        else None
+    )
+    if kind is not None:
+        if not is_numpy_available():
+            return Column(name, kind, series, first_difference=first_series_difference)
+        fill = timedelta(0) if kind == "duration" else 0
+        return Column(name, kind, series.fill_null(fill).to_numpy(), series.is_null().to_numpy())
     return Column(name, "exact", series, equals=_series_equals, difference=_series_difference)
 
 

@@ -483,3 +483,32 @@ def test_item_null() -> None:
 @numpy_available
 def test_item_not_null_with_a_mask() -> None:
     assert _item(Column("a", "numeric", np.array([4]), np.array([False])), 0) == 4
+
+
+#######################################
+#     Tests for first_difference      #
+#######################################
+
+
+def _first_row(values: list, other: list, config: EqualityConfig) -> int | None:  # noqa: ARG001
+    return next((i for i, (x, y) in enumerate(zip(values, other, strict=True)) if x != y), None)
+
+
+def test_column_close_first_difference_true(engine: Engine) -> None:
+    column = Column("a", "numeric", [1, 2], first_difference=_first_row)
+    assert column_close(column, replace(column), engine)
+
+
+def test_column_close_first_difference_false(engine: Engine) -> None:
+    column = Column("a", "numeric", [1, 2], first_difference=_first_row)
+    assert not column_close(column, replace(column, values=[1, 3]), engine)
+
+
+def test_column_difference_first_difference_row(engine: Engine) -> None:
+    column = Column("a", "numeric", [1, 2], first_difference=_first_row)
+    assert column_difference(column, replace(column, values=[1, 3]), engine) == (1, 2, 3)
+
+
+def test_column_difference_first_difference_none(engine: Engine) -> None:
+    column = Column("a", "numeric", [1, 2], first_difference=_first_row)
+    assert column_difference(column, replace(column), engine) is None
