@@ -29,8 +29,9 @@ jobs:
       max-parallel: 8
       fail-fast: false
       matrix:
-        # Test across all supported Python versions
-        python-version: ${{ fromJson(inputs.test-matrix).python_versions }}
+        # Test across all supported Python versions. jax is not tested with the free-threaded
+        # builds: its dependency scipy has no free-threaded wheels and fails to build from source.
+        python-version: ${{ fromJson(inputs.package-name == 'jax' && toJson(fromJson(inputs.test-matrix).python_versions_standard) || toJson(fromJson(inputs.test-matrix).python_versions)) }}
         # Test with each version of the specified package
         package-version: ${{ fromJson(inputs.package-versions) }}
 
