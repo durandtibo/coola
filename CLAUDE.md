@@ -33,6 +33,10 @@
   branch each PR from the branch of the previous one (not from `main`) and open it with the
   previous branch as its base. Keep each PR small and reviewable on its own. Once a PR of the stack
   is merged, retarget the next PR to `main` and merge `origin/main` into it.
+- Use stacked PRs whenever changes touch the same files or build on each other, even if the
+  dependency is only a shared test file or a shared helper. Independent PRs that edit the same
+  lines conflict when merged one after the other; a stack is merged in order and avoids the merge
+  conflicts. Branch from `main` only when the change is truly independent.
 - Write commit messages and PR titles as a short imperative sentence starting with a verb such as
   `Add`, `Fix`, `Update`, `Remove` or `Improve`. Do not use conventional-commit prefixes like
   `docs:` or `feat:` (the type prefix is only for branch names). The squash-merge appends the PR
