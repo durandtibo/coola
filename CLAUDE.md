@@ -17,6 +17,12 @@
 
 - One branch and one pull request per logical change (one feature, one bug fix, one refactor).
   Branch from an up to date `main`.
+- Prefer several small PRs over one big PR: a small PR is easier to review.
+  Split unrelated changes (a fix, a refactor, a docs update, a new feature)
+  into separate branches and PRs.
+- Commit often on a feature branch so nothing is lost if something happens.
+  PRs are squash-merged, so extra commits do not add noise to the history of
+  `main`.
 - Name the branch `<type>/<short-description>` in lowercase kebab-case, for example
   `feat/add-cache-option` or `bugfix/handle-empty-input`. Use one of these types:
   `feat` (new feature), `bugfix` (bug fix), `hotfix` (urgent fix), `docs` (documentation),
